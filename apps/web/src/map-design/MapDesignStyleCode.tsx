@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ApiClientError } from '../api/request';
 import { useI18n } from '../i18n';
 import { styleCodeCopy } from '../i18n/locales/style-code';
+import { styleSearchPhrases } from '../i18n/locales/style-search';
 import { styleEditCopy } from '../i18n/locales/style-edit';
 import { saveMapStyleDocument } from './style-edit/document-client';
 
@@ -112,7 +113,7 @@ export function MapDesignStyleCode({ projectId, style, draftRevision, styleHash,
     <div className="min-h-0 flex-1" dir="ltr">
       <JsonEditor value={style} text={text} readOnly={readOnly} onChange={ignoreParsedChange}
         onTextChange={next => { if (readOnly) return; setText(next); setStatus('pending'); setDiagnostic(''); }}
-        ariaLabel="style.json" withScroll bordered={false} className="h-full" />
+        ariaLabel="style.json" searchPhrases={styleSearchPhrases[locale]} withScroll bordered={false} className="h-full" />
     </div>
   </div>;
 }

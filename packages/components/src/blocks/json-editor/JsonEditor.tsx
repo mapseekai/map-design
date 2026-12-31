@@ -9,12 +9,13 @@ import {
   syntaxHighlighting,
 } from "@codemirror/language"
 import { linter, lintGutter } from "@codemirror/lint"
-import { highlightSelectionMatches } from "@codemirror/search"
+import { highlightSelectionMatches, search, searchKeymap } from "@codemirror/search"
 import { EditorState, type Extension } from "@codemirror/state"
 import {
   EditorView,
   highlightActiveLine,
   highlightActiveLineGutter,
+  keymap,
   lineNumbers,
 } from "@codemirror/view"
 import { tags } from "@lezer/highlight"
@@ -39,6 +40,7 @@ export interface JsonEditorProps {
   onChange(value: unknown): void
   title?: string | null
   ariaLabel?: string
+  searchPhrases?: Readonly<Record<string, string>>
   className?: string
   editorClassName?: string
   headerClassName?: string
@@ -245,6 +247,7 @@ export function JsonEditor({
   onChange,
   title = null,
   ariaLabel = "JSON editor",
+  searchPhrases,
   className,
   editorClassName,
   headerClassName,
@@ -276,19 +279,24 @@ export function JsonEditor({
       indentOnInput(),
       bracketMatching(),
       autocompletion(),
+      EditorState.phrases.of(searchPhrases ?? {}),
+      search(),
+      keymap.of(searchKeymap),
       highlightSelectionMatches(),
       highlightActiveLine(),
       json(),
       lintGutter(),
       linter(jsonParseLinter()),
       resolvedTheme.extension,
-      EditorView.contentAttributes.of(
-        labelledBy ? { "aria-labelledby": labelledBy } : { "aria-label": ariaLabel },
-      ),
+      EditorView.contentAttributes.of({
+        ...(labelledBy ? { "aria-labelledby": labelledBy } : { "aria-label": ariaLabel }),
+        // An uneditable content element otherwise cannot receive the search shortcut.
+        ...(readOnly ? { tabindex: "0" } : {}),
+      }),
       EditorState.tabSize.of(2),
       EditorView.lineWrapping,
     ],
-    [ariaLabel, labelledBy, resolvedTheme],
+    [ariaLabel, labelledBy, readOnly, resolvedTheme, searchPhrases],
   )
 
   useEffect(() => {
